@@ -1,3 +1,4 @@
+import { setImmediate } from 'timers/promises';
 import { Logger } from '@nestjs/common';
 import {
     AccountUpdate,
@@ -19,6 +20,13 @@ export type ChainEvent = { type: string; data: unknown; slot: number };
  * It is the same as OPEN_DELAY of the contracts.
  */
 export const LOST_AFTER = 20;
+
+/**
+ * Call it after a proof and before the next request. Proving blocks the event
+ * loop, so connections that were closed meanwhile still seem to be open, and
+ * a request that uses one fails.
+ */
+export const updateConnections = () => setImmediate();
 
 /**
  * Everything that is read from or sent to the network
@@ -103,6 +111,7 @@ export class Chain {
             call,
         );
         await transaction.prove();
+        await updateConnections();
         try {
             const pending = await transaction.sign([key]).send();
             if (pending.status === 'rejected')

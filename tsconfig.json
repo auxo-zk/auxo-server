@@ -2,6 +2,11 @@
     "compilerOptions": {
         "module": "CommonJS",
         "moduleResolution": "node",
+        "paths": {
+            "@auxo-dev/auxo-libs/node": [
+                "./node_modules/@auxo-dev/auxo-libs/build/cjs/node.d.ts"
+            ]
+        },
         "target": "ES2022",
         "useDefineForClassFields": false,
         "strict": true,

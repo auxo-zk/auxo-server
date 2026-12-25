@@ -1,6 +1,6 @@
 import { Logger } from '@nestjs/common';
 import { PrivateKey, PublicKey } from 'o1js';
-import { Chain, LOST_AFTER } from '../chain/chain';
+import { Chain, LOST_AFTER, updateConnections } from '../chain/chain';
 import { Config, WorkerName } from '../config/config';
 import { ServiceError } from '../errors';
 import { Indexer } from '../indexer/indexer';
@@ -74,6 +74,7 @@ export abstract class Worker {
     }
 
     async refresh() {
+        await updateConnections();
         await this.services.indexer.refresh();
         this.refreshedAt = Date.now();
     }

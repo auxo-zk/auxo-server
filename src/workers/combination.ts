@@ -2,7 +2,7 @@ import { CombinationProgram, runCombinationJob } from '@auxo-dev/dkg';
 import { setBackend } from 'o1js';
 
 /**
- * Process started by CombinationPool, which proves one job at a time
+ * Process started by the decryption worker, which proves one job at a time
  */
 setBackend('native');
 const compiled = CombinationProgram.compile();

@@ -20,8 +20,8 @@
         "test:proofs": "jest --testPathPattern proofs --runInBand"
     },
     "dependencies": {
-        "@auxo-dev/auxo-libs": "2.2.0",
-        "@auxo-dev/dkg": "file:../Distributed-key-generation/pkg/auxo-dev-dkg-1.0.0-local.1.tgz",
+        "@auxo-dev/auxo-libs": "2.3.0",
+        "@auxo-dev/dkg": "1.0.0",
         "@nestjs/common": "^10.4.0",
         "@nestjs/core": "^10.4.0",
         "@nestjs/platform-express": "^10.4.0",

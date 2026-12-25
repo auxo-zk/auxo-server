@@ -1,7 +1,8 @@
+import { join } from 'path';
 import { ECElGamal } from '@auxo-dev/auxo-libs';
+import { ProcessPool } from '@auxo-dev/auxo-libs/node';
 import { DecryptionProof, PackedValues, proveDecryption } from '@auxo-dev/dkg';
 import { RequestEntry } from '../indexer/types';
-import { CombinationPool } from './combination-pool';
 import { compileRequest } from './requests.worker';
 import { Worker } from './worker';
 
@@ -24,7 +25,7 @@ const MAX_NEW_RESPONSES = 4;
  */
 export class DecryptionWorker extends Worker {
     readonly name = 'decryption';
-    private pool?: CombinationPool;
+    private pool?: ProcessPool;
     private table?: ReturnType<typeof createBabySteps>;
     private readonly results = new Map<
         string,
@@ -39,7 +40,11 @@ export class DecryptionWorker extends Worker {
     async compile() {
         await compileRequest();
         const { decryptionProcesses: size } = this.services.config;
-        if (size > 0) this.pool = new CombinationPool(size);
+        if (size > 0)
+            this.pool = new ProcessPool(
+                join(__dirname, 'combination.js'),
+                size,
+            );
     }
 
     stop() {

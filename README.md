@@ -25,7 +25,7 @@ Run each worker only once. Two of the same kind would use the same nonces.
 
 ## Setup
 
-Needs Node.js 22 and MongoDB. `@auxo-dev/dkg` is not on npm yet, so `package.json` uses a file that must exist in `../Distributed-key-generation/pkg`. For Docker or CI, copy that file into this repository.
+Needs Node.js 22.19.5 or later and MongoDB.
 
 ```sh
 npm install
