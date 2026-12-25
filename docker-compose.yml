@@ -1,11 +1,11 @@
 services:
-    redis:
-        container_name: redis-queue
-        image: redis
+    mongo:
+        container_name: auxo-dkg-mongo
+        image: mongo:7
         ports:
-            - 6379:6379
+            - 127.0.0.1:27017:27017
         volumes:
-            - redis:/data
+            - mongo:/data/db
 volumes:
-    redis:
+    mongo:
         driver: local

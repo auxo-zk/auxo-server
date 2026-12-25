@@ -1,73 +1,53 @@
-<p align="center">
-  <a href="http://nestjs.com/" target="blank"><img src="https://nestjs.com/img/logo-small.svg" width="200" alt="Nest Logo" /></a>
-</p>
+# Auxo DKG server
 
-[circleci-image]: https://img.shields.io/circleci/build/github/nestjs/nest/master?token=abc123def456
-[circleci-url]: https://circleci.com/gh/nestjs/nest
+Backend of Auxo's DKG committees on Mina. It serves the committee app, relays the dealings and responses of members, and does every step that needs no member: opening, closing and settling batches, publishing totals, opening requests and decrypting them.
 
-  <p align="center">A progressive <a href="http://nodejs.org" target="_blank">Node.js</a> framework for building efficient and scalable server-side applications.</p>
-    <p align="center">
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/v/@nestjs/core.svg" alt="NPM Version" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/l/@nestjs/core.svg" alt="Package License" /></a>
-<a href="https://www.npmjs.com/~nestjscore" target="_blank"><img src="https://img.shields.io/npm/dm/@nestjs/common.svg" alt="NPM Downloads" /></a>
-<a href="https://circleci.com/gh/nestjs/nest" target="_blank"><img src="https://img.shields.io/circleci/build/github/nestjs/nest/master" alt="CircleCI" /></a>
-<a href="https://coveralls.io/github/nestjs/nest?branch=master" target="_blank"><img src="https://coveralls.io/repos/github/nestjs/nest/badge.svg?branch=master#9" alt="Coverage" /></a>
-<a href="https://discord.gg/G7Qnnhy" target="_blank"><img src="https://img.shields.io/badge/discord-online-brightgreen.svg" alt="Discord"/></a>
-<a href="https://opencollective.com/nest#backer" target="_blank"><img src="https://opencollective.com/nest/backers/badge.svg" alt="Backers on Open Collective" /></a>
-<a href="https://opencollective.com/nest#sponsor" target="_blank"><img src="https://opencollective.com/nest/sponsors/badge.svg" alt="Sponsors on Open Collective" /></a>
-  <a href="https://paypal.me/kamilmysliwiec" target="_blank"><img src="https://img.shields.io/badge/Donate-PayPal-ff3f59.svg"/></a>
-    <a href="https://opencollective.com/nest#sponsor"  target="_blank"><img src="https://img.shields.io/badge/Support%20us-Open%20Collective-41B883.svg" alt="Support us"></a>
-  <a href="https://twitter.com/nestframework" target="_blank"><img src="https://img.shields.io/twitter/follow/nestframework.svg?style=social&label=Follow"></a>
-</p>
-  <!--[![Backers on Open Collective](https://opencollective.com/nest/backers/badge.svg)](https://opencollective.com/nest#backer)
-  [![Sponsors on Open Collective](https://opencollective.com/nest/sponsors/badge.svg)](https://opencollective.com/nest#sponsor)-->
+It has no authority. Everything it does could be done by anyone, and its keys only pay fees. It never receives a member key, a share or a wallet key.
 
-## Description
+The contracts, the member functions and the HTTP API are described in `docs/SERVICE_HANDOFF.md` of the `Distributed-key-generation` repository. A running server shows its endpoints at `/api`.
 
-[Nest](https://github.com/nestjs/nest) framework TypeScript starter repository.
+## Processes
 
-## Installation
+o1js cannot create proofs concurrently in one process, so each kind of job has its own. All of them share a MongoDB database and read the network themselves, so they can start in any order and be restarted at any time.
 
-```bash
-$ yarn install
+| Command                           | Work                                                   | Fee payer              |
+| --------------------------------- | ------------------------------------------------------ | ---------------------- |
+| `npm start`                       | HTTP API                                               |                        |
+| `npm run start:worker batches`    | Open, close and settle batches, relay dealings         | `FEE_PAYER_BATCHES`    |
+| `npm run start:worker keys`       | Derive the public keys and dealings of settled batches |                        |
+| `npm run start:worker totals`     | Publish the encrypted totals of collections            | `FEE_PAYER_TOTALS`     |
+| `npm run start:worker requests`   | Open, extend and expire requests, relay responses      | `FEE_PAYER_REQUESTS`   |
+| `npm run start:worker decryption` | Decrypt requests                                       | `FEE_PAYER_DECRYPTION` |
+
+Workers compile their programs first, which takes about a minute without cache. A worker finishes its current job after `SIGTERM`, which can take up to half an hour for `decryption`.
+
+Run each worker only once. Two of the same kind would use the same nonces.
+
+## Setup
+
+Needs Node.js 22 and MongoDB. `@auxo-dev/dkg` is not on npm yet, so `package.json` uses a file that must exist in `../Distributed-key-generation/pkg`. For Docker or CI, copy that file into this repository.
+
+```sh
+npm install
+cp .env.example .env # then fill it in
+docker compose up -d # MongoDB, if you do not have one
+npm run build
+npm start
 ```
 
-## Running the app
+Settings are described in `.env.example`. These need attention:
 
-```bash
-# development
-$ yarn run start
+-   **`COMMITTEE_REGISTRY` and `REQUEST_REGISTRY`** must be the same as in the app.
+-   **`START_BLOCK`** is a block just before the registries were deployed. Archive nodes only search a limited number of blocks at once, so without it a start reads the whole chain for every contract.
+-   **`SERVE_MODE`** is `all` by default: the server pays for every contract of the registries, and anyone can register one. Watch the balance of the fee payers, and use `approved` with `APPROVED_CONTRACTS` if strangers spend it.
+-   **`MAX_TOTAL`** is the largest value that a total can have. A larger one cannot be decrypted until this setting is increased.
 
-# watch mode
-$ yarn run start:dev
+## Tests
 
-# production mode
-$ yarn run start:prod
+```sh
+npm test # Whole flow on a local network without proofs, 2 minutes
+npm run test:proofs # Verification of real proofs, 30 seconds
+npm run lint
 ```
 
-## Test
-
-```bash
-# unit tests
-$ yarn run test
-
-# e2e tests
-$ yarn run test:e2e
-
-# test coverage
-$ yarn run test:cov
-```
-
-## Support
-
-Nest is an MIT-licensed open source project. It can grow thanks to the sponsors and support by the amazing backers. If you'd like to join them, please [read more here](https://docs.nestjs.com/support).
-
-## Stay in touch
-
-- Author - [Kamil Myśliwiec](https://kamilmysliwiec.com)
-- Website - [https://nestjs.com](https://nestjs.com/)
-- Twitter - [@nestframework](https://twitter.com/nestframework)
-
-## License
-
-Nest is [MIT licensed](LICENSE).
+Tests start their own database, which needs `mongod` in the `PATH`. `LOGS=1` shows what the workers do.

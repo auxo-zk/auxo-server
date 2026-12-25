@@ -1,24 +1,18 @@
 {
     "compilerOptions": {
         "module": "CommonJS",
-        "declaration": true,
-        "removeComments": true,
+        "moduleResolution": "node",
+        "target": "ES2022",
+        "useDefineForClassFields": false,
+        "strict": true,
+        "noUnusedLocals": true,
         "emitDecoratorMetadata": true,
         "experimentalDecorators": true,
-        "allowSyntheticDefaultImports": true,
-        "target": "ES2021",
+        "esModuleInterop": true,
+        "skipLibCheck": true,
         "sourceMap": true,
         "outDir": "./dist",
-        "baseUrl": "./",
-        "incremental": true,
-        "skipLibCheck": true,
-        "strictNullChecks": false,
-        "noImplicitAny": false,
-        "strictBindCallApply": false,
-        "forceConsistentCasingInFileNames": false,
-        "noFallthroughCasesInSwitch": false,
-        "allowJs": true,
-        "esModuleInterop": true
-        // "lib": ["DOM", "ESNext"]
-    }
+        "types": ["node", "jest"]
+    },
+    "include": ["src", "test"]
 }
